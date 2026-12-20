@@ -1332,5 +1332,67 @@
     }
     initApp();
   </script>
+  <script>
+(function () {
+  const yasakliKelimeler = [
+    "çakma", "cakma", "replika", "replica", "imitasyon", "1:1", "birebir kopya",
+    "a+ kalite", "aaa kalite", "orijinal değil", "sahte", "whatsapp", "telegram",
+    "wp", "dm at", "dm'den", "iban", "havale", "kapıda ödeme", "bahis", "kumar",
+    "amk", "aq", "oç", "sg", "siktir", "orospu", "piç", "yavşak"
+  ];
+
+  const linkRegex = /(https?:\/\/|www\.|t\.me\/|wa\.me\/|instagram\.com|\.com|\.net|\.org|\.xyz|\.shop)/i;
+  const telefonRegex = /(\+90|0\s*5\d{2}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2})/;
+
+  function icerikUygunMu(metin) {
+    if (!metin) return { ok: true };
+    const kucuk = metin.toLocaleLowerCase("tr-TR");
+
+    for (const kelime of yasakliKelimeler) {
+      if (kucuk.includes(kelime)) {
+        return { ok: false, sebep: "Yorum veya önerilerde çakma/replika ifadeleri, spam veya uygunsuz kelimeler kullanılamaz." };
+      }
+    }
+    if (linkRegex.test(kucuk)) {
+      return { ok: false, sebep: "Güvenlik gereği dış link veya site adresi paylaşılamaz." };
+    }
+    if (telefonRegex.test(kucuk)) {
+      return { ok: false, sebep: "Güvenlik gereği telefon numarası paylaşılamaz." };
+    }
+    return { ok: true };
+  }
+
+  function kapsayiciyiKontrolEt(element, e) {
+    const alanlar = element.querySelectorAll("textarea, input[type='text']");
+    for (const alan of alanlar) {
+      if (alan.type === "search" || alan.placeholder?.toLowerCase().includes("ara")) continue;
+      const sonuc = icerikUygunMu(alan.value);
+      if (!sonuc.ok) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        alert("⚠️ " + sonuc.sebep);
+        alan.focus();
+        return false;
+      }
+    }
+    return true;
+  }
+
+  document.addEventListener("submit", function (e) {
+    if (e.target.closest("#adminModal, .admin-panel")) return;
+    kapsayiciyiKontrolEt(e.target, e);
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest("button");
+    if (!btn || btn.closest("#adminModal, .admin-panel")) return;
+    const yazi = (btn.innerText || "").toLocaleLowerCase("tr-TR");
+    if (/(gönder|yorum|öner|paylaş)/.test(yazi)) {
+      const kapsayici = btn.closest("form, .modal, [role='dialog']") || btn.parentElement?.parentElement;
+      if (kapsayici) kapsayiciyiKontrolEt(kapsayici, e);
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
