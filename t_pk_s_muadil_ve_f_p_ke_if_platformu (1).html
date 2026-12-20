@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tıpkısı — Yasal Muadil & Fiyat-Performans Keşif Platformu</title>
+  <meta name="description" content="Pahalı ürünlerin yasal, orijinal markalı ve yüksek fiyat-performanslı muadillerini keşfedin, gerçek kullanıcı oylarıyla karşılaştırın." />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Google Analytics 4 (GA4) - G-105NP1NM1Y -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-105NP1NM1Y"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-105NP1NM1Y');
+  </script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            base: '#07090b',
+            card: '#0f1318',
+            borderCol: '#1c232d',
+            emeraldBrand: '#00d68f',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #07090b;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    .surface-card {
+      background-color: #0f1318;
+      border: 1px solid #1c232d;
+    }
+    .glass-nav {
+      background: rgba(7, 9, 11, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid #1c232d;
+    }
+    .glass-bottom-nav {
+      background: rgba(15, 19, 24, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid #1c232d;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #07090b;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #1c232d;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: pulseLive 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-0 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Bildirim Alanı -->
+  <div id="toast-container" class="fixed top-20 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Üst Sabit Menü (Sticky Navbar) -->
+  <header class="glass-nav sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00d68f] to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-[#07090b]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+          </svg>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-lg font-extrabold tracking-tight text-white font-display">Tıpkısı</span>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-[#00d68f] border border-emerald-500/25">F/P Keşif</span>
+        </div>
+      </a>
+
+      <!-- Sağ Aksiyonlar -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Canlı Çevrim İçi Göstergesi -->
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0f1318] border border-[#1c232d] text-xs font-medium text-slate-300" title="Son 70 saniyede aktif gerçek ziyaretçi">
+          <span class="w-2 h-2 rounded-full bg-[#00d68f] live-dot"></span>
+          <span id="nav-online-count" class="font-semibold text-white">...</span>
+          <span class="text-slate-400">Çevrim İçi</span>
+        </div>
+
+        <!-- + Muadil Öner / İstek -->
+        <button id="btn-open-suggest" class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[#00d68f] hover:bg-emerald-400 text-[#07090b] font-bold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/15 active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span class="hidden sm:inline">Muadil Öner / İstek</span>
+          <span class="sm:hidden">Öner</span>
+        </button>
+
+        <!-- Kullanıcı Oturum Alanı -->
+        <div id="nav-auth-container" class="relative">
+          <button id="btn-nav-login" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-[#0f1318] hover:bg-[#161c24] border border-[#1c232d] text-slate-100 text-xs sm:text-sm font-medium transition-all">
+            <svg class="w-4 h-4 text-[#00d68f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+            <span>Giriş Yap</span>
+          </button>
+        </div>
+
+        <!-- Yönetici Paneli Kilit Butonu -->
+        <button id="btn-open-admin" title="Yönetici Paneli" class="p-2.5 rounded-xl bg-[#0f1318] hover:bg-[#161c24] border border-[#1c232d] text-slate-400 hover:text-white transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Bölümü -->
+  <section class="relative overflow-hidden border-b border-[#1c232d]">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(0,214,143,0.10),_transparent_65%)] pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0f1318] border border-[#1c232d] text-xs font-medium text-slate-300 mb-5">
+          <span class="w-2 h-2 rounded-full bg-[#00d68f] live-dot"></span>
+          <span>%100 Gerçek Kullanıcı Verileri &bull; Yasal F/P Alternatifler</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.15]">
+          Pahalıya alma, <span class="text-[#00d68f]">Tıpkısını</span> keşfet.
+        </h1>
+        <p class="mt-4 text-sm sm:text-base text-slate-400 leading-relaxed max-w-2xl">
+          Popüler ürünlerin yasal, orijinal markalı ve bütçe dostu fiyat-performans alternatiflerini incele. Gerçek kullanıcı oylarıyla benzerlik oranını gör, kendi deneyimini paylaş.
+        </p>
+      </div>
+
+      <!-- 4 Gerçek Zamanlı İstatistik Kartı -->
+      <div class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="surface-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center gap-2 text-xs font-medium text-slate-400">
+            <span class="w-2 h-2 rounded-full bg-[#00d68f] live-dot"></span>
+            Anlık Çevrim İçi
+          </div>
+          <div id="stat-online" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white font-display">...</div>
+        </div>
+        <div class="surface-card rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-medium text-slate-400">Toplam Ziyaret</div>
+          <div id="stat-visits" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white font-display">...</div>
+        </div>
+        <div class="surface-card rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-medium text-slate-400">Gerçek Oy</div>
+          <div id="stat-votes" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#00d68f] font-display">...</div>
+        </div>
+        <div class="surface-card rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-medium text-slate-400">Gerçek Yorum</div>
+          <div id="stat-comments" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white font-display">...</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ana İçerik: Keşfet / Trendler, Arama, Filtreler ve Ürün Kartları -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Keşfet & Trendler Sekmeleri -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="inline-flex p-1 rounded-2xl bg-[#0f1318] border border-[#1c232d]">
+        <button id="tab-discover" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#00d68f] text-[#07090b] transition-all">Keşfet</button>
+        <button id="tab-trends" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+          </svg>
+          Trendler
+        </button>
+      </div>
+
+      <!-- Sıralama -->
+      <div class="flex items-center gap-2">
+        <label for="sort-select" class="text-xs text-slate-400 font-medium">Sırala:</label>
+        <select id="sort-select" class="px-3.5 py-2.5 rounded-xl bg-[#0f1318] border border-[#1c232d] text-xs sm:text-sm text-slate-200 focus:border-[#00d68f] outline-none cursor-pointer">
+          <option value="savings">En Çok Tasarruf (%)</option>
+          <option value="similarity">En Yüksek Benzerlik</option>
+          <option value="votes">En Çok Oy</option>
+          <option value="newest">En Yeni</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Arama Kutusu -->
+    <div class="relative mb-5">
+      <svg class="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+      </svg>
+      <input id="search-input" type="text" placeholder="Marka, ürün veya kategori ara (örn. Dyson, Stanley, AirPods)..." class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-[#0f1318] border border-[#1c232d] focus:border-[#00d68f] focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm text-white placeholder-slate-500 transition-all" />
+    </div>
+
+    <!-- Kategori Filtreleri -->
+    <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-2 mb-6 custom-scroll">
+      <button data-cat="Tümü" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-[#00d68f] text-[#07090b] transition-all">Tümü</button>
+      <button data-cat="Kozmetik & Parfüm" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-[#0f1318] text-slate-400 hover:text-white border border-[#1c232d] transition-all">Kozmetik & Parfüm</button>
+      <button data-cat="Teknoloji" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-[#0f1318] text-slate-400 hover:text-white border border-[#1c232d] transition-all">Teknoloji</button>
+      <button data-cat="Moda & Giyim" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-[#0f1318] text-slate-400 hover:text-white border border-[#1c232d] transition-all">Moda & Giyim</button>
+      <button data-cat="Ev & Yaşam" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-[#0f1318] text-slate-400 hover:text-white border border-[#1c232d] transition-all">Ev & Yaşam</button>
+    </div>
+
+    <!-- Yükleniyor -->
+    <div id="loading-state" class="py-20 text-center">
+      <div class="inline-block w-9 h-9 border-2 border-[#00d68f] border-t-transparent rounded-full animate-spin"></div>
+      <p class="mt-3 text-sm text-slate-400">Gerçek zamanlı veriler yükleniyor...</p>
+    </div>
+
+    <!-- Hata / İzin Uyarısı -->
+    <div id="db-error-banner" class="hidden mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-200 leading-relaxed"></div>
+
+    <!-- Ürün Kartları Izgarası -->
+    <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 hidden"></div>
+
+    <!-- Boş Sonuç -->
+    <div id="empty-state" class="hidden py-16 text-center surface-card rounded-3xl">
+      <p class="text-slate-200 font-semibold">Aradığınız kriterde muadil bulunamadı.</p>
+      <p class="text-xs text-slate-400 mt-1">Sağ üstteki "Muadil Öner / İstek" butonundan yeni bir ürün önerebilirsiniz.</p>
+    </div>
+  </main>
+
+  <!-- Alt Bilgi (Footer) -->
+  <footer class="border-t border-[#1c232d] bg-[#07090b] mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <div class="text-sm font-bold text-white font-display">Tıpkısı &copy; 2026</div>
+        <p class="text-xs text-slate-500 mt-1 max-w-xl">
+          Tıpkısı yalnızca yasal ve orijinal markalı fiyat-performans alternatiflerini listeler; sahte veya replika ürün barındırmaz.
+        </p>
+      </div>
+      <div class="text-xs text-slate-500 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#00d68f]"></span>
+        <span>Firebase & GA4 Aktif</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobil Alt Navigasyon Barı -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-bottom-nav px-2 py-2">
+    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+      <button id="mob-nav-discover" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#00d68f] text-[11px] font-semibold">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+        Keşfet
+      </button>
+      <button id="mob-nav-trends" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 text-[11px] font-medium">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+        </svg>
+        Trendler
+      </button>
+      <button id="mob-nav-suggest" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 text-[11px] font-medium">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        Öner
+      </button>
+      <button id="mob-nav-account" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 text-[11px] font-medium">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+        </svg>
+        <span id="mob-account-label">Hesap</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALLAR ==================== -->
+
+  <!-- 1. Google ile Giriş Modalı -->
+  <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="surface-card w-full max-w-md rounded-3xl p-6 sm:p-7 relative shadow-2xl">
+      <button onclick="closeModal('modal-auth')" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#161c24]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div class="text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-[#00d68f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+        </div>
+        <h2 class="text-xl font-bold text-white font-display">Tıpkısı'na Giriş Yap</h2>
+        <p class="text-xs text-slate-400 mt-1.5">Oy vermek, yorum yazmak ve muadil önermek için Google hesabınla tek tıkla bağlan.</p>
+      </div>
+
+      <button id="btn-google-signin" class="mt-6 w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm transition-all shadow-md active:scale-[0.99]">
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+          <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Google ile Devam Et</span>
+      </button>
+
+      <div id="auth-error-msg" class="hidden mt-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- 2. Ürün Detay ve Yorumlar Modalı -->
+  <div id="modal-comments" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="surface-card w-full max-w-xl rounded-3xl flex flex-col max-h-[88vh] overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-[#1c232d] flex items-center justify-between">
+        <div>
+          <h2 id="cm-title" class="text-base font-bold text-white font-display">Ürün Yorumları</h2>
+          <p id="cm-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('modal-comments')" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#161c24]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="cm-list" class="flex-1 overflow-y-auto p-5 space-y-3 custom-scroll"></div>
+
+      <form id="cm-form" class="p-4 border-t border-[#1c232d] bg-[#07090b]/60 flex gap-2">
+        <input id="cm-input" type="text" required maxlength="300" placeholder="Bu muadil hakkında gerçek deneyimini yaz..." class="flex-1 px-4 py-2.5 rounded-xl bg-[#0f1318] border border-[#1c232d] focus:border-[#00d68f] outline-none text-xs sm:text-sm text-white" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#00d68f] hover:bg-emerald-400 text-[#07090b] font-bold text-xs sm:text-sm shrink-0">Gönder</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Muadil Öner / İstek Modalı -->
+  <div id="modal-suggest" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="surface-card w-full max-w-lg rounded-3xl p-6 relative shadow-2xl max-h-[90vh] overflow-y-auto custom-scroll">
+      <button onclick="closeModal('modal-suggest')" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#161c24]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <h2 class="text-lg font-bold text-white font-display">Muadil Öner / İstek Gönder</h2>
+      <p class="text-xs text-slate-400 mt-1">Bildiğin yasal, orijinal markalı bir F/P alternatifini toplulukla paylaş.</p>
+
+      <form id="suggest-form" class="mt-5 space-y-3.5">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Kategori</label>
+          <select id="sug-category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#07090b] border border-[#1c232d] text-sm text-white outline-none">
+            <option>Kozmetik & Parfüm</option>
+            <option>Teknoloji</option>
+            <option>Moda & Giyim</option>
+            <option>Ev & Yaşam</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="sug-orig-brand" required placeholder="Orijinal Marka" class="px-3.5 py-2.5 rounded-xl bg-[#07090b] border border-[#1c232d] text-xs sm:text-sm text-white outline-none" />
+          <input id="sug-orig-name" required placeholder="Orijinal Ürün" class="px-3.5 py-2.5 rounded-xl bg-[#07090b] border border-[#1c232d] text-xs sm:text-sm text-white outline-none" />
+          <input id="sug-orig-price" type="number" required min="1" placeholder="Fiyat (TL)" class="px-3.5 py-2.5 rounded-xl bg-[#07090b] border border-[#1c232d] text-xs sm:text-sm text-white outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="sug-dupe-brand" required placeholder="Muadil Marka" class="px-3.5 py-2.5 rounded-xl bg-[#07090b] border border-[#1c232d] text-xs sm:text-sm text-white outline-none" />
+          <input id="sug-dupe-name" required placeholder="Muadil Ürün" class="px-3.5 py-2.5 rounded-xl bg-[#07090b] border border-[#1c232d] text-xs sm:text-sm text-white outline-none" />
+          <input id="sug-dupe-price" type="number" required min="1" placeholder="Fiyat (TL)" class="px-3.5 py-2.5 rounded-xl bg-[#07090b] border border-[#1c232d] text-xs sm:text-sm text-white outline-none" />
+        </div>
+
+        <textarea id="sug-note" rows="3" required placeholder="Neden benzer? Kalite ve performans notunuz..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#07090b] border border-[#1c232d] text-xs sm:text-sm text-white outline-none resize-none"></textarea>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#00d68f] hover:bg-emerald-400 text-[#07090b] font-bold text-sm transition-all">
+          Öneriyi Gönder
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Yönetici Şifre Modalı -->
+  <div id="modal-admin-pass" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="surface-card w-full max-w-sm rounded-3xl p-6 relative shadow-2xl">
+      <button onclick="closeModal('modal-admin-pass')" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <h2 class="text-lg font-bold text-white font-display">Yönetici Girişi</h2>
+      <p class="text-xs text-slate-400 mt-1">Yönetici panelini açmak için şifreyi girin.</p>
+      <form id="admin-pass-form" class="mt-4 space-y-3">
+        <input id="admin-pass-input" type="password" required placeholder="Şifre" class="w-full px-3.5 py-2.5 rounded-xl bg-[#07090b] border border-[#1c232d] focus:border-[#00d68f] outline-none text-sm text-white" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#00d68f] hover:bg-emerald-400 text-[#07090b] font-bold text-sm">Paneli Aç</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Yönetici Paneli Modalı -->
+  <div id="modal-admin-panel" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-6">
+    <div class="surface-card w-full max-w-5xl h-[90vh] rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-[#1c232d] flex items-center justify-between bg-[#07090b]/80">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#00d68f]"></span>
+          <h2 class="text-base sm:text-lg font-bold text-white font-display">Tıpkısı Yönetici Paneli</h2>
+        </div>
+        <button onclick="closeModal('modal-admin-panel')" class="px-3.5 py-1.5 rounded-xl bg-[#0f1318] hover:bg-[#161c24] text-xs font-semibold text-slate-300 border border-[#1c232d]">Kapat</button>
+      </div>
+
+      <!-- Admin Sekmeleri -->
+      <div class="px-5 pt-3 border-b border-[#1c232d] flex items-center gap-2 overflow-x-auto bg-[#07090b]/40 custom-scroll">
+        <button data-atab="overview" class="atab px-3.5 py-2 text-xs sm:text-sm font-semibold border-b-2 border-[#00d68f] text-[#00d68f] whitespace-nowrap">Genel Bakış & GA4</button>
+        <button data-atab="products" class="atab px-3.5 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">Ürün Yönetimi</button>
+        <button data-atab="suggestions" class="atab px-3.5 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">Gelen Öneriler <span id="adm-sug-badge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-500/20 text-[#00d68f]">0</span></button>
+        <button data-atab="comments" class="atab px-3.5 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">Yorum Moderasyonu</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 custom-scroll">
+        <!-- Sekme 1: Genel Bakış & GA4 -->
+        <div id="atab-overview" class="atab-content space-y-6">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="p-4 rounded-2xl bg-[#07090b] border border-[#1c232d]">
+              <div class="text-[11px] text-slate-400">Çevrim İçi</div>
+              <div id="adm-online" class="text-2xl font-bold text-[#00d68f] mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#07090b] border border-[#1c232d]">
+              <div class="text-[11px] text-slate-400">Ziyaret</div>
+              <div id="adm-visits" class="text-2xl font-bold text-white mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#07090b] border border-[#1c232d]">
+              <div class="text-[11px] text-slate-400">Ürünler</div>
+              <div id="adm-products" class="text-2xl font-bold text-white mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#07090b] border border-[#1c232d]">
+              <div class="text-[11px] text-slate-400">Oylar</div>
+              <div id="adm-votes" class="text-2xl font-bold text-white mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#07090b] border border-[#1c232d]">
+              <div class="text-[11px] text-slate-400">Yorumlar</div>
+              <div id="adm-comments" class="text-2xl font-bold text-white mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#07090b] border border-[#1c232d]">
+              <div class="text-[11px] text-slate-400">Bekleyen Öneri</div>
+              <div id="adm-pending" class="text-2xl font-bold text-amber-400 mt-1">0</div>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[#07090b] border border-[#1c232d] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="text-sm font-bold text-white">Bağlı Altyapı & Google Analytics 4</div>
+              <div class="text-xs text-slate-400">Firebase Projesi: <span class="text-emerald-400 font-mono">tipkisi</span> &bull; Aktif GA4 Kimliği: <span class="text-emerald-400 font-mono">G-105NP1NM1Y</span></div>
+              <p class="text-[11px] text-slate-500">Giriş, oy verme, yorum, arama ve muadil önerme olayları anlık olarak Google Analytics 4'e gönderilmektedir.</p>
+            </div>
+            <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-[#00d68f] hover:bg-emerald-400 text-[#07090b] font-bold text-xs text-center shrink-0">
+              Google Analytics'i Aç &rarr;
+            </a>
+          </div>
+        </div>
+
+        <!-- Sekme 2: Ürün Yönetimi -->
+        <div id="atab-products" class="atab-content hidden space-y-6">
+          <form id="adm-add-product-form" class="p-4 rounded-2xl bg-[#07090b] border border-[#1c232d] space-y-3">
+            <h3 class="text-sm font-bold text-white">Yeni Ürün Karşılaştırması Ekle</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <select id="ap-cat" class="px-3 py-2 rounded-xl bg-[#0f1318] border border-[#1c232d] text-xs text-white">
+                <option>Kozmetik & Parfüm</option>
+                <option>Teknoloji</option>
+                <option>Moda & Giyim</option>
+                <option>Ev & Yaşam</option>
+              </select>
+              <input id="ap-orig-brand" required placeholder="Orijinal Marka" class="px-3 py-2 rounded-xl bg-[#0f1318] border border-[#1c232d] text-xs text-white" />
+              <input id="ap-orig-name" required placeholder="Orijinal Ürün Adı" class="px-3 py-2 rounded-xl bg-[#0f1318] border border-[#1c232d] text-xs text-white" />
+              <input id="ap-orig-price" type="number" required min="1" placeholder="Orijinal Fiyat (TL)" class="px-3 py-2 rounded-xl bg-[#0f1318] border border-[#1c232d] text-xs text-white" />
+              <input id="ap-dupe-brand" required placeholder="Muadil Marka" class="px-3 py-2 rounded-xl bg-[#0f1318] border border-[#1c232d] text-xs text-white" />
+              <input id="ap-dupe-name" required placeholder="Muadil Ürün Adı" class="px-3 py-2 rounded-xl bg-[#0f1318] border border-[#1c232d] text-xs text-white" />
+              <input id="ap-dupe-price" type="number" required min="1" placeholder="Muadil Fiyat (TL)" class="px-3 py-2 rounded-xl bg-[#0f1318] border border-[#1c232d] text-xs text-white" />
+              <input id="ap-note" required placeholder="Neden benzer? Kısa açıklama..." class="sm:col-span-2 px-3 py-2 rounded-xl bg-[#0f1318] border border-[#1c232d] text-xs text-white" />
+            </div>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-[#00d68f] hover:bg-emerald-400 text-[#07090b] font-bold text-xs">Ürünü Ekle</button>
+          </form>
+
+          <div id="adm-products-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Sekme 3: Gelen Öneriler -->
+        <div id="atab-suggestions" class="atab-content hidden space-y-3">
+          <div id="adm-suggestions-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Sekme 4: Yorum Moderasyonu -->
+        <div id="atab-comments" class="atab-content hidden space-y-2.5">
+          <div id="adm-comments-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase v10.14.1 Standalone Modüler Uygulama -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      deleteDoc,
+      onSnapshot,
+      getDocs,
+      increment,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
+
+    // ==================== 1. FIREBASE YAPILANDIRMASI ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyA__9tBdQbRgitp6ROyYUU9qSaxsrQgzgA",
+      authDomain: "tipkisi.firebaseapp.com",
+      projectId: "tipkisi",
+      storageBucket: "tipkisi.firebasestorage.app",
+      messagingSenderId: "887368992660",
+      appId: "1:887368992660:web:c5374368f95171ccfc7181",
+      measurementId: "G-105NP1NM1Y"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    try { getAnalytics(app); } catch (e) { /* file:// ortamında sessiz geç */ }
+
+    // ==================== 2. DURUM DEĞİŞKENLERİ ====================
+    let currentUser = null;
+    let products = [];
+    let votes = [];
+    let comments = [];
+    let suggestions = [];
+    let onlineCount = 1;
+    let totalVisits = 0;
+
+    let activeView = 'discover'; // 'discover' | 'trends'
+    let selectedCategory = 'Tümü';
+    let searchQuery = '';
+    let sortBy = 'savings';
+    let activeCommentProductId = null;
+
+    // Benzersiz oturum kimliği
+    const sessionId = sessionStorage.getItem('tipkisi_sid') || (crypto.randomUUID ? crypto.randomUUID() : 's_' + Math.random().toString(36).slice(2));
+    sessionStorage.setItem('tipkisi_sid', sessionId);
+
+    // 6 Yasal Türkiye Pazarı F/P Örneği (0 sahte oy, 0 sahte yorum)
+    const SEED_PRODUCTS = [
+      {
+        category: "Kozmetik & Parfüm",
+        origBrand: "Dyson", origName: "Airwrap Complete Long Saç Şekillendirici", origPrice: 22999,
+        dupeBrand: "Philips", dupeName: "AirStyler 7000 Serisi İyonik Şekillendirici", dupePrice: 3899,
+        note: "İyonik bakım ve çoklu fırça başlıklarıyla ısı hasarını azaltarak hacimli şekillendirme sunan yasal F/P alternatifi."
+      },
+      {
+        category: "Ev & Yaşam",
+        origBrand: "Stanley", origName: "Quencher H2.0 Pipetli Termos 1.18L", origPrice: 2650,
+        dupeBrand: "Karaca", dupeName: "Stainless Steel Pipetli Vakumlu Termos 1.1L", dupePrice: 899,
+        note: "Çift katmanlı paslanmaz çelik vakum yalıtımı ile uzun saatler soğuk tutma performansı sunar."
+      },
+      {
+        category: "Teknoloji",
+        origBrand: "Apple", origName: "AirPods Pro (2. Nesil) ANC Kulaklık", origPrice: 9499,
+        dupeBrand: "Anker", dupeName: "Soundcore Liberty 4 NC", dupePrice: 2999,
+        note: "Güçlü aktif gürültü engelleme (ANC), uzun pil ömrü ve detaylı EQ uygulamasıyla öne çıkan fiyat-performans kulaklığı."
+      },
+      {
+        category: "Kozmetik & Parfüm",
+        origBrand: "Dior", origName: "Addict Lip Glow Oil", origPrice: 1850,
+        dupeBrand: "Flormar", dupeName: "Care4Lips Nemlendirici Dudak Yağı", dupePrice: 249,
+        note: "Yapışkanlık hissi bırakmayan parlak cam bitişi ve yoğun nemlendirmesiyle günlük kullanımda çok tercih ediliyor."
+      },
+      {
+        category: "Moda & Giyim",
+        origBrand: "Lululemon", origName: "Align High-Rise Yoga Taytı", origPrice: 4200,
+        dupeBrand: "Oysho", dupeName: "Comfortlux Yüksek Bel Spor Taytı", dupePrice: 1290,
+        note: "Yumuşak dokusu, iç göstermeyen kumaş kalitesi ve toparlayıcı yüksek bel kesimiyle harika bir alternatif."
+      },
+      {
+        category: "Moda & Giyim",
+        origBrand: "Nike", origName: "Tech Fleece Kapüşonlu Sweatshirt", origPrice: 5499,
+        dupeBrand: "Zara", dupeName: "Interlock Kumaş Fermuarlı Hoodie", dupePrice: 1590,
+        note: "Tok ve pürüzsüz kumaş yapısı, modern kalıbı ve günlük şehir stiline uyumuyla bütçe dostu seçenek."
+      }
+    ];
+
+    // ==================== 3. YARDIMCI FONKSİYONLAR ====================
+    window.openModal = (id) => {
+      const el = document.getElementById(id);
+      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+    };
+    window.closeModal = (id) => {
+      const el = document.getElementById(id);
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+    };
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const styles = type === 'error'
+        ? 'bg-red-950/95 border-red-500/40 text-red-100'
+        : type === 'info'
+        ? 'bg-[#0f1318]/95 border-[#1c232d] text-slate-100'
+        : 'bg-emerald-950/95 border-emerald-500/40 text-emerald-100';
+      div.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs sm:text-sm font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${styles}`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(-6px)';
+        setTimeout(() => div.remove(), 300);
+      }, 3600);
+    }
+
+    function trackGA(eventName, params = {}) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, params);
+      }
+    }
+
+    function formatTL(num) {
+      return new Intl.NumberFormat('tr-TR').format(Number(num) || 0) + ' TL';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function handleFirestoreError(err) {
+      console.error('Firestore Hatası:', err);
+      const banner = document.getElementById('db-error-banner');
+      if (err && (err.code === 'permission-denied' || String(err).includes('permission'))) {
+        banner.innerHTML = '<strong>Veritabanı İzin Uyarısı:</strong> Firestore güvenlik kuralları okumayı/yazmayı engelliyor. Firebase Console &rarr; Firestore Database &rarr; Kurallar bölümünde test modu kurallarının aktif olduğundan emin olun.';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    // ==================== 4. GOOGLE OTURUM AÇMA ====================
+    function renderAuthUI() {
+      const container = document.getElementById('nav-auth-container');
+      const mobLabel = document.getElementById('mob-account-label');
+
+      if (currentUser) {
+        const name = currentUser.displayName || currentUser.email?.split('@')[0] || 'Üye';
+        const firstName = name.split(' ')[0];
+        if (mobLabel) mobLabel.textContent = firstName;
+
+        const avatar = currentUser.photoURL
+          ? `<img src="${escapeHtml(currentUser.photoURL)}" alt="" class="w-7 h-7 rounded-full object-cover border border-[#1c232d]" onerror="this.style.display='none'" />`
+          : `<div class="w-7 h-7 rounded-full bg-emerald-500/20 text-[#00d68f] flex items-center justify-center text-xs font-bold">${escapeHtml(name.charAt(0).toUpperCase())}</div>`;
+
+        container.innerHTML = `
+          <div class="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-xl bg-[#0f1318] border border-[#1c232d]">
+            ${avatar}
+            <span class="hidden sm:inline text-xs font-semibold text-white max-w-[110px] truncate">${escapeHtml(name)}</span>
+            <button id="btn-signout" title="Çıkış Yap" class="p-1.5 rounded-lg hover:bg-[#161c24] text-slate-400 hover:text-red-400 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+              </svg>
+            </button>
+          </div>
+        `;
+        document.getElementById('btn-signout').addEventListener('click', async () => {
+          await signOut(auth);
+          showToast('Oturum kapatıldı.', 'info');
+        });
+      } else {
+        if (mobLabel) mobLabel.textContent = 'Hesap';
+        container.innerHTML = `
+          <button id="btn-nav-login" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-[#0f1318] hover:bg-[#161c24] border border-[#1c232d] text-slate-100 text-xs sm:text-sm font-medium transition-all">
+            <svg class="w-4 h-4 text-[#00d68f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+            <span>Giriş Yap</span>
+          </button>
+        `;
+        document.getElementById('btn-nav-login').addEventListener('click', () => {
+          document.getElementById('auth-error-msg').classList.add('hidden');
+          openModal('modal-auth');
+        });
+      }
+    }
+
+    function requireAuth() {
+      if (currentUser) return true;
+      document.getElementById('auth-error-msg').classList.add('hidden');
+      openModal('modal-auth');
+      showToast('Devam etmek için Google hesabınızla giriş yapın.', 'info');
+      return false;
+    }
+
+    document.getElementById('btn-google-signin').addEventListener('click', async () => {
+      const errBox = document.getElementById('auth-error-msg');
+      errBox.classList.add('hidden');
+
+      if (window.location.protocol === 'file:') {
+        errBox.innerHTML = '<strong>Yerel Dosya Uyarısı (file://):</strong> Google ile Giriş, bilgisayardan çift tıklayıp açılan dosyalarda güvenlik nedeniyle çalışmaz. Lütfen bu dosyayı <strong>Netlify</strong> adresinize yükleyip canlı linkten açın ve o alan adını <em>Firebase Console &rarr; Kimlik Doğrulama &rarr; Ayarlar &rarr; Yetkili alanlar</em> kısmına ekleyin.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        closeModal('modal-auth');
+        showToast('Google hesabınızla giriş yapıldı!');
+        trackGA('login', { method: 'Google' });
+      } catch (err) {
+        let msg = 'Giriş yapılamadı: ' + err.message;
+        if (err.code === 'auth/unauthorized-domain') {
+          msg = `Bu alan adı (${window.location.hostname}) henüz yetkilendirilmemiş. Lütfen Firebase Console -> Kimlik Doğrulama -> Ayarlar -> Yetkili alanlar bölümüne bu adresi ekleyin.`;
+        } else if (err.code === 'auth/popup-closed-by-user') {
+          msg = 'Giriş penceresi kapatıldı. Tekrar deneyebilirsiniz.';
+        } else if (err.code === 'auth/popup-blocked') {
+          msg = 'Tarayıcınız açılır pencereyi (pop-up) engelledi. İzin verip tekrar deneyin.';
+        }
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      renderAuthUI();
+      renderProducts();
+      if (activeCommentProductId) renderCommentsModal(activeCommentProductId);
+    });
+
+    // ==================== 5. GERÇEK ZAMANLI PRESENCE & ZİYARET ====================
+    async function initPresenceAndVisits() {
+      const presRef = doc(db, 'presence', sessionId);
+      const sendHeartbeat = async () => {
+        try {
+          await setDoc(presRef, { lastSeen: serverTimestamp() });
+        } catch (e) { /* sessiz */ }
+      };
+      await sendHeartbeat();
+      setInterval(sendHeartbeat, 25000);
+
+      window.addEventListener('beforeunload', () => {
+        deleteDoc(presRef).catch(() => {});
+      });
+
+      if (!sessionStorage.getItem('tipkisi_visited')) {
+        sessionStorage.setItem('tipkisi_visited', '1');
+        try {
+          await setDoc(doc(db, 'stats', 'global'), { totalVisits: increment(1) }, { merge: true });
+        } catch (e) { /* sessiz */ }
+      }
+    }
+
+    // ==================== 6. VERİTABANI DİNLEYİCİLERİ & SEED ====================
+    async function seedIfEmpty() {
+      try {
+        const snap = await getDocs(collection(db, 'products'));
+        if (snap.empty) {
+          for (const item of SEED_PRODUCTS) {
+            await addDoc(collection(db, 'products'), {
+              ...item,
+              createdAt: Date.now()
+            });
+          }
+        }
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+    }
+
+    function startListeners() {
+      // Ürünler
+      onSnapshot(collection(db, 'products'), (snap) => {
+        products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        document.getElementById('loading-state').classList.add('hidden');
+        document.getElementById('products-grid').classList.remove('hidden');
+        renderProducts();
+        renderAdmin();
+      }, handleFirestoreError);
+
+      // Oylar
+      onSnapshot(collection(db, 'votes'), (snap) => {
+        votes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        document.getElementById('stat-votes').textContent = votes.length;
+        renderProducts();
+        renderAdmin();
+      }, handleFirestoreError);
+
+      // Yorumlar
+      onSnapshot(collection(db, 'comments'), (snap) => {
+        comments = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        document.getElementById('stat-comments').textContent = comments.length;
+        renderProducts();
+        if (activeCommentProductId) renderCommentsModal(activeCommentProductId);
+        renderAdmin();
+      }, handleFirestoreError);
+
+      // Öneriler
+      onSnapshot(collection(db, 'suggestions'), (snap) => {
+        suggestions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAdmin();
+      }, handleFirestoreError);
+
+      // Anlık Çevrim İçi (Son 70 saniye)
+      onSnapshot(collection(db, 'presence'), (snap) => {
+        const now = Date.now();
+        const active = snap.docs.filter(d => {
+          const ts = d.data().lastSeen;
+          if (!ts) return true; // Yeni yazılan serverTimestamp
+          const ms = ts.toMillis ? ts.toMillis() : ts;
+          return (now - ms) < 70000;
+        });
+        onlineCount = Math.max(1, active.length);
+        document.getElementById('nav-online-count').textContent = onlineCount;
+        document.getElementById('stat-online').textContent = onlineCount;
+        document.getElementById('adm-online').textContent = onlineCount;
+      }, () => {});
+
+      // Toplam Ziyaret
+      onSnapshot(doc(db, 'stats', 'global'), (snap) => {
+        totalVisits = snap.exists() ? (snap.data().totalVisits || 1) : 1;
+        document.getElementById('stat-visits').textContent = totalVisits;
+        document.getElementById('adm-visits').textContent = totalVisits;
+      }, () => {});
+    }
+
+    // ==================== 7. ÜRÜN KARTLARI RENDER ====================
+    function getStats(productId) {
+      const pVotes = votes.filter(v => v.productId === productId);
+      const up = pVotes.filter(v => v.type === 'up').length;
+      const down = pVotes.filter(v => v.type === 'down').length;
+      const total = up + down;
+      const similarity = total > 0 ? Math.round((up / total) * 100) : null;
+      const myVote = currentUser ? (pVotes.find(v => v.uid === currentUser.uid)?.type || null) : null;
+      const commentCount = comments.filter(c => c.productId === productId).length;
+      return { up, down, total, similarity, myVote, commentCount };
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      const empty = document.getElementById('empty-state');
+
+      let list = products.filter(p => {
+        const matchCat = selectedCategory === 'Tümü' || p.category === selectedCategory;
+        const q = searchQuery.toLowerCase();
+        const matchSearch = !q || `${p.origBrand} ${p.origName} ${p.dupeBrand} ${p.dupeName} ${p.category} ${p.note}`.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      list.sort((a, b) => {
+        const stA = getStats(a.id);
+        const stB = getStats(b.id);
+        const savA = a.origPrice > 0 ? ((a.origPrice - a.dupePrice) / a.origPrice) : 0;
+        const savB = b.origPrice > 0 ? ((b.origPrice - b.dupePrice) / b.origPrice) : 0;
+
+        if (activeView === 'trends') {
+          const scoreA = (stA.total * 20) + (savA * 100);
+          const scoreB = (stB.total * 20) + (savB * 100);
+          return scoreB - scoreA;
+        }
+        if (sortBy === 'savings') return savB - savA;
+        if (sortBy === 'similarity') return (stB.similarity ?? -1) - (stA.similarity ?? -1);
+        if (sortBy === 'votes') return stB.total - stA.total;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(p => {
+        const savedAmount = Math.max(0, (p.origPrice || 0) - (p.dupePrice || 0));
+        const savedPct = p.origPrice > 0 ? Math.round((savedAmount / p.origPrice) * 100) : 0;
+        const st = getStats(p.id);
+        const barWidth = st.similarity !== null ? st.similarity : 0;
+
+        return `
+          <article class="surface-card rounded-3xl p-5 flex flex-col justify-between hover:border-emerald-500/35 transition-all group">
+            <div>
+              <!-- Üst Rozetler -->
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-2.5 py-1 rounded-lg bg-[#07090b] border border-[#1c232d] text-[11px] font-medium text-slate-300">${escapeHtml(p.category)}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs font-bold text-[#00d68f]">%${savedPct} Tasarruf</span>
+                </div>
+              </div>
+
+              <!-- Orijinal vs Tıpkısı Karşılaştırma -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-3 rounded-2xl bg-[#07090b] border border-[#1c232d] flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-500">Orijinal</div>
+                    <div class="mt-1 text-xs font-bold text-slate-200 leading-snug">${escapeHtml(p.origBrand)}</div>
+                    <div class="text-[11px] text-slate-400 line-clamp-2 mt-0.5">${escapeHtml(p.origName)}</div>
+                  </div>
+                  <div class="mt-3 text-xs font-semibold text-slate-500 line-through">${formatTL(p.origPrice)}</div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-emerald-500/[0.06] border border-emerald-500/25 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10px] uppercase tracking-wider font-bold text-[#00d68f]">Tıpkısı (F/P)</div>
+                    <div class="mt-1 text-xs font-bold text-white leading-snug">${escapeHtml(p.dupeBrand)}</div>
+                    <div class="text-[11px] text-slate-300 line-clamp-2 mt-0.5">${escapeHtml(p.dupeName)}</div>
+                  </div>
+                  <div class="mt-3 text-sm font-extrabold text-[#00d68f]">${formatTL(p.dupePrice)}</div>
+                </div>
+              </div>
+
+              <!-- Cepte Kalan & Açıklama -->
+              <div class="mt-3 flex items-center justify-between text-xs">
+                <span class="text-slate-400">Tasarruf: <strong class="text-[#00d68f]">${formatTL(savedAmount)} Cepte</strong></span>
+                <span class="text-[11px] text-slate-500">Yasal Alternatif</span>
+              </div>
+              <p class="mt-2 text-xs text-slate-400 leading-relaxed">${escapeHtml(p.note)}</p>
+
+              <!-- Benzerlik Barı -->
+              <div class="mt-4">
+                <div class="flex items-center justify-between text-[11px] mb-1.5">
+                  <span class="text-slate-400 font-medium">Kullanıcı Benzerlik Oyu</span>
+                  <span class="font-bold ${st.similarity !== null ? 'text-white' : 'text-slate-500'}">
+                    ${st.similarity !== null ? `%${st.similarity} Benzerlik (${st.total} oy)` : 'İlk oyu sen ver'}
+                  </span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-[#07090b] overflow-hidden border border-[#1c232d]">
+                  <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-[#00d68f] transition-all duration-500" style="width: ${barWidth}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Etkileşim Butonları -->
+            <div class="mt-5 pt-4 border-t border-[#1c232d] flex items-center gap-2">
+              <button onclick="voteProduct('${p.id}', 'up')" class="flex-1 py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all ${st.myVote === 'up' ? 'bg-[#00d68f] text-[#07090b] border-[#00d68f]' : 'bg-[#07090b] text-slate-300 border-[#1c232d] hover:border-emerald-500/40'}">
+                <span>👍</span> Benzer (${st.up})
+              </button>
+              <button onclick="voteProduct('${p.id}', 'down')" class="flex-1 py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all ${st.myVote === 'down' ? 'bg-red-500 text-white border-red-400' : 'bg-[#07090b] text-slate-300 border-[#1c232d] hover:border-red-500/40'}">
+                <span>👎</span> Farklı (${st.down})
+              </button>
+              <button onclick="openComments('${p.id}')" class="py-2 px-3 rounded-xl text-xs font-semibold bg-[#07090b] hover:bg-[#161c24] text-slate-300 border border-[#1c232d] flex items-center gap-1.5 transition-all" title="Yorumlar">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
+                </svg>
+                <span>${st.commentCount}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== 8. OY VERME & YORUMLAR ====================
+    window.voteProduct = async (productId, type) => {
+      if (!requireAuth()) return;
+      const voteId = `${productId}_${currentUser.uid}`;
+      const existing = votes.find(v => v.id === voteId);
+      try {
+        if (existing && existing.type === type) {
+          await deleteDoc(doc(db, 'votes', voteId));
+          showToast('Oyunuz geri alındı.', 'info');
+        } else {
+          await setDoc(doc(db, 'votes', voteId), {
+            productId,
+            uid: currentUser.uid,
+            type,
+            updatedAt: Date.now()
+          });
+          showToast('Oyunuz kaydedildi!');
+          trackGA('vote', { product_id: productId, vote_type: type });
+        }
+      } catch (err) {
+        handleFirestoreError(err);
+        showToast('Oy verilemedi.', 'error');
+      }
+    };
+
+    window.openComments = (productId) => {
+      activeCommentProductId = productId;
+      renderCommentsModal(productId);
+      openModal('modal-comments');
+    };
+
+    function renderCommentsModal(productId) {
+      const p = products.find(x => x.id === productId);
+      if (!p) return;
+      document.getElementById('cm-title').textContent = `${p.origBrand} vs ${p.dupeBrand}`;
+      document.getElementById('cm-subtitle').textContent = `${p.origName} — ${p.dupeName}`;
+
+      const listEl = document.getElementById('cm-list');
+      const pComments = comments
+        .filter(c => c.productId === productId)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (pComments.length === 0) {
+        listEl.innerHTML = '<div class="py-10 text-center text-xs text-slate-500">Henüz yorum yapılmamış. İlk deneyimi sen paylaş!</div>';
+        return;
+      }
+
+      listEl.innerHTML = pComments.map(c => `
+        <div class="p-3.5 rounded-2xl bg-[#07090b] border border-[#1c232d]">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              ${c.userPhoto
+                ? `<img src="${escapeHtml(c.userPhoto)}" class="w-6 h-6 rounded-full object-cover" onerror="this.style.display='none'" />`
+                : `<div class="w-6 h-6 rounded-full bg-emerald-500/20 text-[#00d68f] flex items-center justify-center text-[10px] font-bold">${escapeHtml((c.userName || 'Ü').charAt(0).toUpperCase())}</div>`
+              }
+              <span class="text-xs font-semibold text-white">${escapeHtml(c.userName)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-slate-500">${new Date(c.createdAt || Date.now()).toLocaleDateString('tr-TR')}</span>
+              ${currentUser && currentUser.uid === c.uid
+                ? `<button onclick="deleteMyComment('${c.id}')" class="text-[11px] text-red-400 hover:underline">Sil</button>`
+                : ''
+              }
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 break-words leading-relaxed">${escapeHtml(c.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('cm-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireAuth() || !activeCommentProductId) return;
+      const input = document.getElementById('cm-input');
+      const text = input.value.trim();
+      if (!text) return;
+      try {
+        await addDoc(collection(db, 'comments'), {
+          productId: activeCommentProductId,
+          uid: currentUser.uid,
+          userName: currentUser.displayName || currentUser.email?.split('@')[0] || 'Üye',
+          userPhoto: currentUser.photoURL || '',
+          text,
+          createdAt: Date.now()
+        });
+        input.value = '';
+        showToast('Yorumunuz eklendi!');
+        trackGA('comment', { product_id: activeCommentProductId });
+      } catch (err) {
+        handleFirestoreError(err);
+        showToast('Yorum gönderilemedi.', 'error');
+      }
+    });
+
+    window.deleteMyComment = async (id) => {
+      try {
+        await deleteDoc(doc(db, 'comments', id));
+        showToast('Yorumunuz silindi.', 'info');
+      } catch (e) { showToast('Silinemedi.', 'error'); }
+    };
+
+    // ==================== 9. MUADİL ÖNER ====================
+    function triggerSuggestModal() {
+      if (!requireAuth()) return;
+      openModal('modal-suggest');
+    }
+    document.getElementById('btn-open-suggest').addEventListener('click', triggerSuggestModal);
+    document.getElementById('mob-nav-suggest').addEventListener('click', triggerSuggestModal);
+
+    document.getElementById('suggest-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireAuth()) return;
+      try {
+        await addDoc(collection(db, 'suggestions'), {
+          category: document.getElementById('sug-category').value,
+          origBrand: document.getElementById('sug-orig-brand').value.trim(),
+          origName: document.getElementById('sug-orig-name').value.trim(),
+          origPrice: Number(document.getElementById('sug-orig-price').value) || 0,
+          dupeBrand: document.getElementById('sug-dupe-brand').value.trim(),
+          dupeName: document.getElementById('sug-dupe-name').value.trim(),
+          dupePrice: Number(document.getElementById('sug-dupe-price').value) || 0,
+          note: document.getElementById('sug-note').value.trim(),
+          uid: currentUser.uid,
+          userName: currentUser.displayName || currentUser.email || 'Üye',
+          status: 'pending',
+          createdAt: Date.now()
+        });
+        e.target.reset();
+        closeModal('modal-suggest');
+        showToast('Öneriniz yönetici onayına gönderildi!');
+        trackGA('dupe_suggestion', { category: document.getElementById('sug-category').value });
+      } catch (err) {
+        handleFirestoreError(err);
+        showToast('Öneri gönderilemedi.', 'error');
+      }
+    });
+
+    // ==================== 10. SEKME, ARAMA VE MOBİL NAV ====================
+    function setView(view) {
+      activeView = view;
+      const dBtn = document.getElementById('tab-discover');
+      const tBtn = document.getElementById('tab-trends');
+      const mD = document.getElementById('mob-nav-discover');
+      const mT = document.getElementById('mob-nav-trends');
+
+      if (view === 'discover') {
+        dBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#00d68f] text-[#07090b] transition-all';
+        tBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
+        mD.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[#00d68f] text-[11px] font-semibold';
+        mT.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 text-[11px] font-medium';
+      } else {
+        tBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#00d68f] text-[#07090b] transition-all flex items-center gap-1.5';
+        dBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all';
+        mT.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[#00d68f] text-[11px] font-semibold';
+        mD.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 text-[11px] font-medium';
+      }
+      renderProducts();
+    }
+
+    document.getElementById('tab-discover').addEventListener('click', () => setView('discover'));
+    document.getElementById('tab-trends').addEventListener('click', () => setView('trends'));
+    document.getElementById('mob-nav-discover').addEventListener('click', () => { setView('discover'); window.scrollTo({top:0, behavior:'smooth'}); });
+    document.getElementById('mob-nav-trends').addEventListener('click', () => { setView('trends'); window.scrollTo({top:0, behavior:'smooth'}); });
+    document.getElementById('mob-nav-account').addEventListener('click', () => {
+      if (currentUser) {
+        showToast(`Giriş yapılan hesap: ${currentUser.displayName || currentUser.email}`, 'info');
+      } else {
+        openModal('modal-auth');
+      }
+    });
+
+    let searchTimer;
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      renderProducts();
+      clearTimeout(searchTimer);
+      if (searchQuery.length > 2) {
+        searchTimer = setTimeout(() => trackGA('search', { search_term: searchQuery }), 800);
+      }
+    });
+
+    document.getElementById('sort-select').addEventListener('change', (e) => {
+      sortBy = e.target.value;
+      renderProducts();
+    });
+
+    document.querySelectorAll('.cat-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedCategory = btn.dataset.cat;
+        document.querySelectorAll('.cat-pill').forEach(b => {
+          b.className = 'cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-[#0f1318] text-slate-400 hover:text-white border border-[#1c232d] transition-all';
+        });
+        btn.className = 'cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-[#00d68f] text-[#07090b] transition-all';
+        renderProducts();
+      });
+    });
+
+    // ==================== 11. YÖNETİCİ PANELİ (ŞİFRE: 205400) ====================
+    document.getElementById('btn-open-admin').addEventListener('click', () => {
+      document.getElementById('admin-pass-input').value = '';
+      openModal('modal-admin-pass');
+    });
+
+    document.getElementById('admin-pass-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (document.getElementById('admin-pass-input').value === '205400') {
+        closeModal('modal-admin-pass');
+        renderAdmin();
+        openModal('modal-admin-panel');
+        showToast('Yönetici paneli açıldı.');
+      } else {
+        showToast('Hatalı yönetici şifresi!', 'error');
+      }
+    });
+
+    document.querySelectorAll('.atab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.atab;
+        document.querySelectorAll('.atab').forEach(t => {
+          t.classList.remove('border-[#00d68f]', 'text-[#00d68f]');
+          t.classList.add('border-transparent', 'text-slate-400');
+        });
+        tab.classList.add('border-[#00d68f]', 'text-[#00d68f]');
+        tab.classList.remove('border-transparent', 'text-slate-400');
+
+        document.querySelectorAll('.atab-content').forEach(c => c.classList.add('hidden'));
+        document.getElementById(`atab-${target}`).classList.remove('hidden');
+      });
+    });
+
+    function renderAdmin() {
+      const pending = suggestions.filter(s => s.status !== 'approved');
+      document.getElementById('adm-online').textContent = onlineCount;
+      document.getElementById('adm-visits').textContent = totalVisits;
+      document.getElementById('adm-products').textContent = products.length;
+      document.getElementById('adm-votes').textContent = votes.length;
+      document.getElementById('adm-comments').textContent = comments.length;
+      document.getElementById('adm-pending').textContent = pending.length;
+      document.getElementById('adm-sug-badge').textContent = pending.length;
+
+      // Ürün Listesi
+      document.getElementById('adm-products-list').innerHTML = products.map(p => `
+        <div class="p-3 rounded-xl bg-[#07090b] border border-[#1c232d] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-[#0f1318] text-slate-400 mr-1.5">${escapeHtml(p.category)}</span>
+            <strong class="text-white">${escapeHtml(p.origBrand)} ${escapeHtml(p.origName)}</strong> (${formatTL(p.origPrice)})
+            &rarr; <span class="text-[#00d68f] font-semibold">${escapeHtml(p.dupeBrand)} ${escapeHtml(p.dupeName)}</span> (${formatTL(p.dupePrice)})
+          </div>
+          <button onclick="adminDeleteProduct('${p.id}')" class="px-3 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-400 font-semibold shrink-0">Sil</button>
+        </div>
+      `).join('');
+
+      // Gelen Öneriler
+      const sugEl = document.getElementById('adm-suggestions-list');
+      sugEl.innerHTML = pending.length === 0
+        ? '<p class="text-xs text-slate-500 text-center py-8">Bekleyen kullanıcı önerisi yok.</p>'
+        : pending.map(s => `
+          <div class="p-4 rounded-2xl bg-[#07090b] border border-[#1c232d] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div class="space-y-1">
+              <div class="text-slate-400">${escapeHtml(s.category)} &bull; Gönderen: <strong class="text-white">${escapeHtml(s.userName)}</strong></div>
+              <div class="text-white font-semibold">Orijinal: ${escapeHtml(s.origBrand)} ${escapeHtml(s.origName)} (${formatTL(s.origPrice)})</div>
+              <div class="text-[#00d68f] font-semibold">Muadil: ${escapeHtml(s.dupeBrand)} ${escapeHtml(s.dupeName)} (${formatTL(s.dupePrice)})</div>
+              <p class="text-slate-400">${escapeHtml(s.note)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="adminApproveSuggestion('${s.id}')" class="px-3.5 py-2 rounded-xl bg-[#00d68f] hover:bg-emerald-400 text-[#07090b] font-bold">Onayla ve Yayınla</button>
+              <button onclick="adminDeleteSuggestion('${s.id}')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/30 text-red-400 font-semibold">Reddet / Sil</button>
+            </div>
+          </div>
+        `).join('');
+
+      // Yorum Moderasyonu
+      const comEl = document.getElementById('adm-comments-list');
+      comEl.innerHTML = comments.length === 0
+        ? '<p class="text-xs text-slate-500 text-center py-8">Henüz yorum yapılmamış.</p>'
+        : [...comments].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(c => `
+          <div class="p-3 rounded-xl bg-[#07090b] border border-[#1c232d] flex items-center justify-between gap-3 text-xs">
+            <div>
+              <div class="text-[#00d68f] font-semibold">${escapeHtml(c.userName)} <span class="text-slate-500 font-normal">&bull; ${new Date(c.createdAt || Date.now()).toLocaleString('tr-TR')}</span></div>
+              <p class="text-slate-200 mt-1">${escapeHtml(c.text)}</p>
+            </div>
+            <button onclick="adminDeleteComment('${c.id}')" class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-400 font-semibold shrink-0">Sil</button>
+          </div>
+        `).join('');
+    }
+
+    document.getElementById('adm-add-product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await addDoc(collection(db, 'products'), {
+          category: document.getElementById('ap-cat').value,
+          origBrand: document.getElementById('ap-orig-brand').value.trim(),
+          origName: document.getElementById('ap-orig-name').value.trim(),
+          origPrice: Number(document.getElementById('ap-orig-price').value),
+          dupeBrand: document.getElementById('ap-dupe-brand').value.trim(),
+          dupeName: document.getElementById('ap-dupe-name').value.trim(),
+          dupePrice: Number(document.getElementById('ap-dupe-price').value),
+          note: document.getElementById('ap-note').value.trim(),
+          createdAt: Date.now()
+        });
+        e.target.reset();
+        showToast('Yeni ürün yayına alındı!');
+      } catch (err) {
+        showToast('Ürün eklenemedi.', 'error');
+      }
+    });
+
+    window.adminDeleteProduct = async (id) => {
+      try {
+        await deleteDoc(doc(db, 'products', id));
+        showToast('Ürün silindi.', 'info');
+      } catch (e) { showToast('Silinemedi.', 'error'); }
+    };
+
+    window.adminApproveSuggestion = async (id) => {
+      const s = suggestions.find(x => x.id === id);
+      if (!s) return;
+      try {
+        await addDoc(collection(db, 'products'), {
+          category: s.category,
+          origBrand: s.origBrand,
+          origName: s.origName,
+          origPrice: s.origPrice,
+          dupeBrand: s.dupeBrand,
+          dupeName: s.dupeName,
+          dupePrice: s.dupePrice,
+          note: s.note,
+          createdAt: Date.now()
+        });
+        await deleteDoc(doc(db, 'suggestions', id));
+        showToast('Öneri onaylandı ve yayına alındı!');
+      } catch (e) { showToast('Onaylanamadı.', 'error'); }
+    };
+
+    window.adminDeleteSuggestion = async (id) => {
+      try {
+        await deleteDoc(doc(db, 'suggestions', id));
+        showToast('Öneri silindi.', 'info');
+      } catch (e) { showToast('Silinemedi.', 'error'); }
+    };
+
+    window.adminDeleteComment = async (id) => {
+      try {
+        await deleteDoc(doc(db, 'comments', id));
+        showToast('Yorum silindi.', 'info');
+      } catch (e) { showToast('Silinemedi.', 'error'); }
+    };
+
+    // ==================== 12. BAŞLAT ====================
+    async function initApp() {
+      await seedIfEmpty();
+      initPresenceAndVisits();
+      startListeners();
+    }
+    initApp();
+  </script>
+</body>
+</html>
