@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tıpkısı — Toplu Ürün Yükleyici</title>
+  <style>
+    body { background: #07090b; color: #f8fafc; font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; }
+    .box { background: #0f1318; border: 1px solid #1c232d; border-radius: 20px; padding: 32px; max-width: 480px; width: 100%; text-align: center; }
+    button { background: #00d68f; color: #07090b; border: none; padding: 14px 24px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; width: 100%; margin-top: 16px; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #log { margin-top: 18px; font-size: 13px; color: #94a3b8; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2 style="margin-top:0;">Tıpkısı 100 Ürün Yükleyici</h2>
+    <p style="font-size:13px; color:#94a3b8;">Mevcut ürünlere dokunmadan, eksik olan tüm yeni ürünleri Firebase veritabanına ekler.</p>
+    <button id="btn-run">100 Ürünü Firebase'e Yükle</button>
+    <div id="log">Hazır. Butona basınca yükleme başlar.</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyA__9tBdQbRgitp6ROyYUU9qSaxsrQgzgA",
+      authDomain: "tipkisi.firebaseapp.com",
+      projectId: "tipkisi",
+      storageBucket: "tipkisi.firebasestorage.app",
+      messagingSenderId: "887368992660",
+      appId: "1:887368992660:web:c5374368f95171ccfc7181"
+    });
+    const db = getFirestore(app);
+
+    const NEW_PRODUCTS = [
+      // TEKNOLOJİ (25)
+      { category: "Teknoloji", origBrand: "Apple", origName: "AirPods Pro (2. Nesil) ANC Kulaklık", origPrice: 9499, dupeBrand: "Anker", dupeName: "Soundcore Liberty 4 NC", dupePrice: 2999, note: "Güçlü ANC, uzun pil ömrü ve detaylı EQ uygulamasıyla öne çıkan F/P kulaklığı." },
+      { category: "Teknoloji", origBrand: "Apple", origName: "AirPods Max Kablosuz Kulak Üstü", origPrice: 23999, dupeBrand: "Anker", dupeName: "Soundcore Space Q45 ANC", dupePrice: 4499, note: "50 saate varan pil ömrü, LDAC desteği ve adaptif gürültü engellemesiyle üst düzey ses." },
+      { category: "Teknoloji", origBrand: "Apple", origName: "Watch Series 10 Akıllı Saat", origPrice: 18499, dupeBrand: "Huawei", dupeName: "Watch Fit 3 AMOLED", dupePrice: 3999, note: "Kare AMOLED ekran, ince alüminyum kasa, 10 gün pil ömrü ve iOS/Android uyumu." },
+      { category: "Teknoloji", origBrand: "Apple", origName: "Apple Pencil (2. Nesil)", origPrice: 5299, dupeBrand: "Baseus", dupeName: "Smooth Writing 2 Manyetik Kalem", dupePrice: 1099, note: "Avuç içi reddi, eğim hassasiyeti ve iPad'e manyetik tutunma özellikleriyle birebir." },
+      { category: "Teknoloji", origBrand: "Apple", origName: "AirTag Akıllı Takip Cihazı", origPrice: 1299, dupeBrand: "Baseus", dupeName: "T2 Pro Akıllı Bulucu (Find My)", dupePrice: 499, note: "Apple Bul (Find My) ağıyla uyumlu çalışır, anahtar ve çanta takibinde aynı pratiklik." },
+      { category: "Teknoloji", origBrand: "Apple", origName: "MagSafe Duo Hızlı Şarj İstasyonu", origPrice: 4999, dupeBrand: "Ugreen", dupeName: "2'si 1 Arada Qi2 Manyetik Şarj Standı", dupePrice: 1699, note: "Katlanabilir tasarım, 15W manyetik hızlı şarj ve sağlam menteşe yapısı." },
+      { category: "Teknoloji", origBrand: "Logitech", origName: "MX Master 3S Kablosuz Mouse", origPrice: 4399, dupeBrand: "Keychron", dupeName: "M6 Ergonomik Kablosuz Mouse", dupePrice: 1999, note: "Başparmak tekerleği, sonsuz kaydırma ve hafif gövdesiyle ofis ve tasarım için ideal." },
+      { category: "Teknoloji", origBrand: "Logitech", origName: "G Pro X Superlight 2 Gaming Mouse", origPrice: 6499, dupeBrand: "VXE", dupeName: "R1 Pro Max 4K Kablosuz Mouse", dupePrice: 2199, note: "PAW3395 sensör, 54 gram ağırlık ve düşük gecikmeyle rekabetçi FPS oyunlarında dev F/P." },
+      { category: "Teknoloji", origBrand: "Wooting", origName: "60HE+ Rapid Trigger Klavye", origPrice: 11500, dupeBrand: "Madlions", dupeName: "MAD60 HE Manyetik Switch Klavye", dupePrice: 2699, note: "Hall Effect manyetik switch ve Rapid Trigger desteğiyle Valorant/CS2'de aynı tepki süresi." },
+      { category: "Teknoloji", origBrand: "Sony", origName: "WH-1000XM5 ANC Kulaklık", origPrice: 14999, dupeBrand: "JBL", dupeName: "Tune 770NC Kablosuz Kulaklık", dupePrice: 3199, note: "70 saat pil ömrü, dengeli bas karakteri ve çoklu cihaz bağlantısıyla çok başarılı." },
+      { category: "Teknoloji", origBrand: "JBL", origName: "Charge 5 Bluetooth Hoparlör", origPrice: 6799, dupeBrand: "Anker", dupeName: "Soundcore Motion+ 30W Hoparlör", dupePrice: 3199, note: "Hi-Res ses sertifikası, titanyum sürücüler ve IPX7 su geçirmezlik." },
+      { category: "Teknoloji", origBrand: "Marshall", origName: "Acton III Bluetooth Hoparlör", origPrice: 13999, dupeBrand: "Edifier", dupeName: "D12 Ahşap Masaüstü Hoparlör", dupePrice: 4699, note: "Retro ahşap tasarım, fiziksel bas/tiz düğmeleri ve 70W RMS gücüyle güçlü ses." },
+      { category: "Teknoloji", origBrand: "GoPro", origName: "Hero 13 Black Aksiyon Kamerası", origPrice: 19999, dupeBrand: "DJI", dupeName: "Osmo Action 4 Standart Combo", dupePrice: 12499, note: "Büyük 1/1.3 inç sensörle gece çekimlerinde çok daha net ve manyetik montajı pratik." },
+      { category: "Teknoloji", origBrand: "Elgato", origName: "Stream Deck MK.2 Kontrolcü", origPrice: 6899, dupeBrand: "Fifine", dupeName: "AmpliGame D6 LCD Kontrol Deck", dupePrice: 2499, note: "Özelleştirilebilir LCD tuşları ve OBS entegrasyonuyla yayın yönetimi için birebir." },
+      { category: "Teknoloji", origBrand: "Shure", origName: "SM7B Stüdyo Mikrofonu", origPrice: 18500, dupeBrand: "Fifine", dupeName: "K688 Dinamik USB/XLR Mikrofon", dupePrice: 2799, note: "Dinamik kapsülü sayesinde klavye ve oda sesini keser, hem USB hem XLR destekli." },
+      { category: "Teknoloji", origBrand: "Razer", origName: "BlackShark V2 Pro Kablosuz Kulaklık", origPrice: 7999, dupeBrand: "ATK", dupeName: "Mercury I M1 Kablosuz Gaming Kulaklık", dupePrice: 2299, note: "Hafif tasarım, net mikrofon ve düşük gecikmeli 2.4GHz bağlantı." },
+      { category: "Teknoloji", origBrand: "Samsung", origName: "990 Pro 1TB NVMe M.2 SSD", origPrice: 4799, dupeBrand: "Kingston", dupeName: "KC3000 1TB PCIe 4.0 NVMe SSD", dupePrice: 3299, note: "7000 MB/s okuma hızı ve DRAM önbelleğiyle oyun ve kurguda aynı seviye." },
+      { category: "Teknoloji", origBrand: "Garmin", origName: "Forerunner 265 Koşu Saati", origPrice: 21500, dupeBrand: "Amazfit", dupeName: "Cheetah Round GPS Spor Saati", dupePrice: 7499, note: "Çift bant GPS, hafif gövde ve detaylı antrenman metrikleri." },
+      { category: "Teknoloji", origBrand: "Kindle", origName: "Paperwhite (11. Nesil) E-Kitap", origPrice: 8999, dupeBrand: "Kobo", dupeName: "Clara BW 6 İnç E-Kitap Okuyucu", dupePrice: 6299, note: "Carta 1300 ekran, Türkçe arayüz ve EPUB dosyalarını dönüştürmeden açma." },
+      { category: "Teknoloji", origBrand: "Anker", origName: "Prime 20.000mAh 200W Powerbank", origPrice: 5499, dupeBrand: "Baseus", dupeName: "Blade 20.000mAh 100W Powerbank", dupePrice: 2599, note: "İnce tasarım, dijital watt göstergesi ve laptop dahil hızlı şarj gücü." },
+      { category: "Teknoloji", origBrand: "Apple", origName: "20W USB-C Orijinal Şarj Adaptörü", origPrice: 899, dupeBrand: "Ugreen", dupeName: "Nexode 30W GaN Mini Şarj Cihazı", dupePrice: 449, note: "GaN teknolojisiyle daha küçük, serin çalışır ve 30W ile daha hızlı şarj eder." },
+      { category: "Teknoloji", origBrand: "Bose", origName: "QuietComfort Ultra Kulak İçi", origPrice: 12999, dupeBrand: "Huawei", dupeName: "FreeBuds Pro 3 ANC Kulaklık", dupePrice: 5999, note: "Çift sürücülü akustik yapı, rüzgarlı havada bile net mikrofon ve güçlü ANC." },
+      { category: "Teknoloji", origBrand: "Sony", origName: "DualSense Edge Pro Kontrolcü", origPrice: 9999, dupeBrand: "8BitDo", dupeName: "Ultimate 2.4G Hall Effect Gamepad", dupePrice: 2199, note: "Drift yapmayan Hall Effect analoglar, arka makro tuşları ve şarj istasyonu." },
+      { category: "Teknoloji", origBrand: "BenQ", origName: "ScreenBar Halo Monitör Lambası", origPrice: 7499, dupeBrand: "Xiaomi", dupeName: "Mi Computer Monitor Light Bar", dupePrice: 1699, note: "Kablosuz döner kumanda ve ekranda parlama yapmayan asimetrik ışık." },
+      { category: "Teknoloji", origBrand: "SteelSeries", origName: "QcK Heavy XXL Mousepad", origPrice: 1899, dupeBrand: "Klassegear", dupeName: "Pro 90x40 Dikişli Gaming Mousepad", dupePrice: 449, note: "Pürüzsüz hız-kontrol dengesi, kaymaz kauçuk taban ve su itici yüzey." },
+
+      // KOZMETİK & PARFÜM (25)
+      { category: "Kozmetik & Parfüm", origBrand: "Dyson", origName: "Airwrap Complete Long Saç Şekillendirici", origPrice: 22999, dupeBrand: "Philips", dupeName: "AirStyler 7000 İyonik Şekillendirici", dupePrice: 3899, note: "İyonik bakım ve çoklu fırça başlıklarıyla ısı hasarını azaltan F/P alternatifi." },
+      { category: "Kozmetik & Parfüm", origBrand: "Dyson", origName: "Supersonic Saç Kurutma Makinesi", origPrice: 16999, dupeBrand: "Dreame", dupeName: "Hair Gleam Yüksek Hızlı Kurutma", dupePrice: 2999, note: "110.000 RPM motor, sessiz çalışma ve 200 milyon negatif iyon teknolojisi." },
+      { category: "Kozmetik & Parfüm", origBrand: "Dior", origName: "Addict Lip Glow Oil", origPrice: 1850, dupeBrand: "Flormar", dupeName: "Care4Lips Nemlendirici Dudak Yağı", dupePrice: 249, note: "Yapışkanlık hissi bırakmayan parlak cam bitişi ve yoğun nemlendirme." },
+      { category: "Kozmetik & Parfüm", origBrand: "Dior", origName: "Sauvage EDP 100ml Erkek Parfüm", origPrice: 6450, dupeBrand: "Zara", dupeName: "Vibrant Leather Bogoss / Blue Spirit", dupePrice: 890, note: "Ferah bergamot ve odunsu ambroksan notalarıyla dört mevsim günlük kullanım." },
+      { category: "Kozmetik & Parfüm", origBrand: "MFK", origName: "Baccarat Rouge 540 EDP 70ml", origPrice: 13500, dupeBrand: "Zara", dupeName: "Red Temptation EDP 80ml", dupePrice: 990, note: "Safran, amber ve hafif tatlı pralin notalarıyla kalıcılığı yüksek yasal muadil." },
+      { category: "Kozmetik & Parfüm", origBrand: "Creed", origName: "Aventus EDP 100ml Erkek Parfüm", origPrice: 14900, dupeBrand: "Armaf", dupeName: "Club de Nuit Intense Man EDT", dupePrice: 1890, note: "Limon, ananas ve isli huş ağacı açılışıyla tüm dünyada bir numaralı F/P alternatif." },
+      { category: "Kozmetik & Parfüm", origBrand: "YSL", origName: "Libre Intense EDP 90ml", origPrice: 6800, dupeBrand: "Zara", dupeName: "Golden Decade EDP 80ml", dupePrice: 990, note: "Lavanta, portakal çiçeği ve sıcak vanilya harmanıyla çok yüksek benzerlik." },
+      { category: "Kozmetik & Parfüm", origBrand: "Tom Ford", origName: "Tobacco Vanille EDP 50ml", origPrice: 11200, dupeBrand: "Bargello", dupeName: "No. 561 / Mad W180 Baharatlı Vanilya", dupePrice: 450, note: "Kış ayları için sıcak tütün yaprağı, kakao ve vanilya notaları." },
+      { category: "Kozmetik & Parfüm", origBrand: "Jean Paul Gaultier", origName: "Le Male Elixir 125ml", origPrice: 5900, dupeBrand: "Lattafa", dupeName: "The Kingdom Men EDP 100ml", dupePrice: 1650, note: "Bal, vanilya, lavanta ve tütün dengesiyle kışlık tatlı-erkeksi parfüm." },
+      { category: "Kozmetik & Parfüm", origBrand: "Kilian", origName: "Angels' Share EDP 50ml", origPrice: 10500, dupeBrand: "Lattafa", dupeName: "Khamrah EDP 100ml", dupePrice: 1550, note: "Tarçın, hurma, pralin ve sıcak odunsu notalarıyla olağanüstü kalıcılık." },
+      { category: "Kozmetik & Parfüm", origBrand: "Rare Beauty", origName: "Soft Pinch Likit Allık", origPrice: 1450, dupeBrand: "Pastel", dupeName: "Show Your Joy Likit Allık", dupePrice: 229, note: "Yüksek pigmentasyonu ve kolay dağılan krem yapısıyla yerli F/P yıldızı." },
+      { category: "Kozmetik & Parfüm", origBrand: "Charlotte Tilbury", origName: "Hollywood Flawless Filter", origPrice: 2350, dupeBrand: "Maybelline", dupeName: "SuperStay 4-in-1 Perfector Glow", dupePrice: 499, note: "Cilde ıslak ve aydınlık cam görünümü veren harika alternatif." },
+      { category: "Kozmetik & Parfüm", origBrand: "Estee Lauder", origName: "Double Wear Kalıcı Fondöten", origPrice: 2490, dupeBrand: "L'Oreal Paris", dupeName: "Infallible 32H Fresh Wear Fondöten", dupePrice: 549, note: "Yüksek kapatıcılık, oksitlenmeyen formül ve gün boyu kalıcılık." },
+      { category: "Kozmetik & Parfüm", origBrand: "Benefit", origName: "Benetint Dudak & Yanak Renklendirici", origPrice: 1550, dupeBrand: "Beaulis", dupeName: "Lip & Cheek Tint", dupePrice: 149, note: "Su bazlı doğal kırmızı tonu ve kalıcı renklendirmesiyle birebir." },
+      { category: "Kozmetik & Parfüm", origBrand: "Clinique", origName: "Almost Lipstick Black Honey", origPrice: 1390, dupeBrand: "Nivea", dupeName: "Böğürtlen (Blackberry Shine) Lip Balm", dupePrice: 119, note: "Dudak rengine uyum sağlayan şeffaf mürdüm-bordo tonu ve yoğun nem." },
+      { category: "Kozmetik & Parfüm", origBrand: "La Roche-Posay", origName: "Effaclar Jel Yüz Temizleyici 400ml", origPrice: 990, dupeBrand: "Nivea", dupeName: "Derma Skin Clear Temizleme Jeli", dupePrice: 249, note: "Salisilik asit ve niasinamid içeriğiyle yağlı ciltleri kurutmadan arındırır." },
+      { category: "Kozmetik & Parfüm", origBrand: "Kiehl's", origName: "Ultra Facial Cream Nemlendirici", origPrice: 2100, dupeBrand: "CeraVe", dupeName: "Nemlendirici Krem (Seramidli)", dupePrice: 499, note: "3 temel seramid ve hyaluronik asit ile cilt bariyerini onarır." },
+      { category: "Kozmetik & Parfüm", origBrand: "Sol de Janeiro", origName: "Cheirosa 62 Vücut Spreyi", origPrice: 1650, dupeBrand: "Victoria's Secret", dupeName: "Bare Vanilla / Bargello Mist", dupePrice: 349, note: "Tuzlu karamel, fıstık ve sıcak vanilya notalarıyla tatlı vücut spreyi." },
+      { category: "Kozmetik & Parfüm", origBrand: "Olaplex", origName: "No.3 Hair Perfector Onarıcı Bakım", origPrice: 1450, dupeBrand: "L'Oreal Paris", dupeName: "Elseve Bond Repair Ön Şampuan", dupePrice: 319, note: "Sitrik asit kompleksiyle saç bağlarını onarır ve yumuşaklık sağlar." },
+      { category: "Kozmetik & Parfüm", origBrand: "Kerastase", origName: "Elixir Ultime Saç Bakım Yağı", origPrice: 2250, dupeBrand: "L'Oreal Paris", dupeName: "Elseve Mucizevi Yağ", dupePrice: 289, note: "Saçı ağırlaştırmadan elektriklenmeyi alır, parlaklık ve ısı koruması sunar." },
+      { category: "Kozmetik & Parfüm", origBrand: "NARS", origName: "Radiant Creamy Kapatıcı", origPrice: 1650, dupeBrand: "Maybelline", dupeName: "Instant Anti Age Eraser Kapatıcı", dupePrice: 369, note: "Göz altındaki çizgilere dolmayan krem formülü ve aydınlık bitişi." },
+      { category: "Kozmetik & Parfüm", origBrand: "Fenty Beauty", origName: "Gloss Bomb Dudak Parlatıcısı", origPrice: 1290, dupeBrand: "Maybelline", dupeName: "Lifter Gloss Hyaluronik Asitli", dupePrice: 379, note: "Aynı dolgunlaştırıcı parlaklık, iri aplikatör ve hyaluronik asit formülü." },
+      { category: "Kozmetik & Parfüm", origBrand: "Laneige", origName: "Lip Sleeping Mask Dudak Maskesi", origPrice: 1150, dupeBrand: "Bepanthol", dupeName: "Onarıcı Dudak Bakım Kremi", dupePrice: 189, note: "Çatlamış dudakları tek gecede toparlayan dekspantenol içeriği." },
+      { category: "Kozmetik & Parfüm", origBrand: "Philips", origName: "OneBlade Pro 360 Hibrit Tıraş", origPrice: 2899, dupeBrand: "Xiaomi", dupeName: "UniBlade Trimmer Sakal Şekillendirici", dupePrice: 999, note: "Çift taraflı bıçak, su geçirmez gövde ve 14 kademeli tarak." },
+      { category: "Kozmetik & Parfüm", origBrand: "Gisou", origName: "Honey Infused Saç Yağı", origPrice: 2100, dupeBrand: "Urban Care", dupeName: "Pure Coconut & Aloe Vera Saç Yağı", dupePrice: 249, note: "Doğal yağ içeriği ve kalıcı kokusuyla saça canlılık veren yerli marka." },
+
+      // MODA & GİYİM (25)
+      { category: "Moda & Giyim", origBrand: "Lululemon", origName: "Align High-Rise Yoga Taytı", origPrice: 4200, dupeBrand: "Oysho", dupeName: "Comfortlux Yüksek Bel Spor Taytı", dupePrice: 1290, note: "Yumuşak dokusu, iç göstermeyen kumaş kalitesi ve toparlayıcı kesim." },
+      { category: "Moda & Giyim", origBrand: "Nike", origName: "Tech Fleece Kapüşonlu Sweatshirt", origPrice: 5499, dupeBrand: "Zara", dupeName: "Interlock Kumaş Fermuarlı Hoodie", dupePrice: 1590, note: "Tok ve pürüzsüz kumaş yapısı, modern kalıbı ile bütçe dostu seçenek." },
+      { category: "Moda & Giyim", origBrand: "Adidas", origName: "Samba OG Sneaker Ayakkabı", origPrice: 4799, dupeBrand: "Puma", dupeName: "Palermo / Club II Era Süet Sneaker", dupePrice: 2399, note: "Retro T-burun süet tasarım ve kauçuk taban estetiğiyle yarı fiyatına." },
+      { category: "Moda & Giyim", origBrand: "New Balance", origName: "9060 Günlük Sneaker", origPrice: 7499, dupeBrand: "Skechers", dupeName: "Stamina Sport Chunky Sneaker", dupePrice: 3199, note: "Kalın tabanlı modern retro siluet ve hafızalı iç taban konforu." },
+      { category: "Moda & Giyim", origBrand: "Nike", origName: "Air Force 1 '07 Beyaz Sneaker", origPrice: 4699, dupeBrand: "Puma", dupeName: "Caven 2.0 / Rebound Low Beyaz", dupePrice: 1899, note: "Klasik beyaz deri görünümü, SoftFoam+ yumuşak taban konforu." },
+      { category: "Moda & Giyim", origBrand: "The North Face", origName: "1996 Retro Nuptse Şişme Mont", origPrice: 14500, dupeBrand: "Decathlon", dupeName: "Forclaz MT100 Kuş Tüyü Mont", dupePrice: 2690, note: "Gerçek kuş tüyü dolgu, çok hafif yapı ve -5 dereceye kadar sıcaklık." },
+      { category: "Moda & Giyim", origBrand: "UGG", origName: "Tasman Süet Terlik & Bot", origPrice: 6999, dupeBrand: "Pull&Bear", dupeName: "Kürklü Süet Platform Terlik", dupePrice: 1290, note: "İçi sıcak astarlı, kalın tabanlı ve sonbahar-kış kombinlerine birebir." },
+      { category: "Moda & Giyim", origBrand: "Birkenstock", origName: "Boston Süet Kapalı Terlik", origPrice: 5499, dupeBrand: "DeFacto", dupeName: "Mantar Tabanlı Süet Tokalı Terlik", dupePrice: 999, note: "Anatomik mantar taban desteği ve ayarlanabilir tokasıyla aynı stil." },
+      { category: "Moda & Giyim", origBrand: "Carhartt WIP", origName: "Detroit Kanvas İş Ceketi", origPrice: 9500, dupeBrand: "Bershka", dupeName: "Kutu Kesim Kontrast Yakalı Kanvas Ceket", dupePrice: 1990, note: "Kalın pamuklu kanvas kumaş ve kadife yaka detayıyla aynı görünüm." },
+      { category: "Moda & Giyim", origBrand: "Polo Ralph Lauren", origName: "Örgü Kazak (Cable-Knit)", origPrice: 7800, dupeBrand: "Mavi", dupeName: "Saç Örgülü %100 Pamuk Triko Kazak", dupePrice: 1199, note: "Nefes alan pamuklu dokuma ve zamansız old-money kesim." },
+      { category: "Moda & Giyim", origBrand: "Arc'teryx", origName: "Beta LT Su Geçirmez Yağmurluk", origPrice: 22000, dupeBrand: "Decathlon", dupeName: "Quechua MH500 Doğa Montu", dupePrice: 3490, note: "20.000 mm su geçirmezlik, koltuk altı havalandırma ve rüzgar koruması." },
+      { category: "Moda & Giyim", origBrand: "Gymshark", origName: "Onyx / Compression Spor Tişörtü", origPrice: 2200, dupeBrand: "Decathlon", dupeName: "Kipsta Keepdry 500 Compression", dupePrice: 450, note: "Vücudu saran elastik yapı, hızlı ter atma özelliğiyle sporda birebir." },
+      { category: "Moda & Giyim", origBrand: "Nike", origName: "Mercurial Vapor 16 Elite Halı Saha", origPrice: 8999, dupeBrand: "Joma", dupeName: "Maxima TF / Kipsta Viralto I TF", dupePrice: 1899, note: "Esnek taban, darbe emici yastıklama ve halı sahada yüksek tutuş." },
+      { category: "Moda & Giyim", origBrand: "Ray-Ban", origName: "Wayfarer Klasik Güneş Gözlüğü", origPrice: 6499, dupeBrand: "Hawk", dupeName: "Polarize UV400 Klasik Asetat Gözlük", dupePrice: 1290, note: "Gerçek UV400 koruma, polarize cam ve klasik kemik çerçeve." },
+      { category: "Moda & Giyim", origBrand: "Fjallraven", origName: "Kanken Klasik Sırt Çantası", origPrice: 4499, dupeBrand: "Decathlon", dupeName: "Quechua NH Arpenaz 100 20L Çanta", dupePrice: 590, note: "10 yıl garantili, su itici kumaşlı, aşırı dayanıklı sırt çantası." },
+      { category: "Moda & Giyim", origBrand: "Longchamp", origName: "Le Pliage Büyük Omuz Çantası", origPrice: 6900, dupeBrand: "Mango", dupeName: "Naylon Deri Saplı Katlanabilir Tote", dupePrice: 999, note: "Hafif su geçirmez naylon gövde ve laptop sığan geniş iç hacim." },
+      { category: "Moda & Giyim", origBrand: "Calvin Klein", origName: "3'lü Pamuklu Boxer Paketi", origPrice: 1850, dupeBrand: "Jack & Jones", dupeName: "5'li Pamuklu Elastik Boxer Paketi", dupePrice: 799, note: "Yumuşak penye pamuk, esnemeyen bel lastiği ve 5'li paket avantajı." },
+      { category: "Moda & Giyim", origBrand: "Nike", origName: "Everyday Cushioned 3'lü Uzun Çorap", origPrice: 699, dupeBrand: "Decathlon", dupeName: "Artengo RS 500 3'lü Havlu Spor Çorabı", dupePrice: 220, note: "Kalın havlu taban yastıklaması ve yıkamada tüylenmeyen doku." },
+      { category: "Moda & Giyim", origBrand: "Levi's", origName: "501 Original Fit Jean", origPrice: 3699, dupeBrand: "Mavi", dupeName: "Jake / Marcus Düz Kesim Denim", dupePrice: 1399, note: "Kaliteli Türk denim kumaşı ve diz yapmayan klasik kesim." },
+      { category: "Moda & Giyim", origBrand: "Salomon", origName: "XT-6 Gore-Tex Outdoor Ayakkabı", origPrice: 8999, dupeBrand: "Decathlon", dupeName: "Quechua NH500 / Merrell Trail", dupePrice: 2799, note: "Kayalık ve ıslak zeminde yüksek tutuş, günlük şehir stiline uyum." },
+      { category: "Moda & Giyim", origBrand: "Dr. Martens", origName: "1460 8 Delikli Deri Bot", origPrice: 7999, dupeBrand: "Derimod", dupeName: "Bağcıklı Hakiki Deri Postal Bot", dupePrice: 2999, note: "Hakiki deri gövde, kalın tırtıklı taban ve sağlam dikiş." },
+      { category: "Moda & Giyim", origBrand: "Skims", origName: "Fits Everybody Vücut Saran Tişört", origPrice: 2600, dupeBrand: "Penti", dupeName: "Seamless İkinci Ten Basic Tişört", dupePrice: 449, note: "Çift katmanlı yumuşak mikrofiber kumaşıyla iz yapmaz." },
+      { category: "Moda & Giyim", origBrand: "Under Armour", origName: "Undeniable 5.0 Spor Çantası", origPrice: 2199, dupeBrand: "Decathlon", dupeName: "Kipsta Essential 35L Spor Çantası", dupePrice: 549, note: "Ayrı ayakkabı gözü, su geçirmez alt taban ve kompakt yapı." },
+      { category: "Moda & Giyim", origBrand: "Patagonia", origName: "Better Sweater Yarım Fermuarlı Polar", origPrice: 5900, dupeBrand: "Decathlon", dupeName: "Quechua MH100 Yarım Fermuarlı Polar", dupePrice: 490, note: "Sıcak tutan hafif polar kumaş ve kışın katmanlı giyim için rakipsiz fiyat." },
+      { category: "Moda & Giyim", origBrand: "Casio", origName: "G-Shock GA-2100 CasiOak Saat", origPrice: 5499, dupeBrand: "Casio", dupeName: "MRW-200H / F-91W Klasik Spor Saat", dupePrice: 899, note: "100m su geçirmezlik, darbe dayanımı ve yıllarca bitmeyen pil ömrü." },
+
+      // EV & YAŞAM (25)
+      { category: "Ev & Yaşam", origBrand: "Stanley", origName: "Quencher H2.0 Pipetli Termos 1.18L", origPrice: 2650, dupeBrand: "Karaca", dupeName: "Stainless Steel Pipetli Vakumlu Termos 1.1L", dupePrice: 899, note: "Çift katmanlı paslanmaz çelik vakum yalıtımı ile uzun saatler soğuk tutar." },
+      { category: "Ev & Yaşam", origBrand: "Stanley", origName: "Klasik Vakumlu Termos 1L", origPrice: 2799, dupeBrand: "Decathlon", dupeName: "Quechua MH500 Çelik Termos 1L", dupePrice: 790, note: "İçeceği 24 saate kadar sıcak/soğuk tutar, darbelere dayanıklı kamp favorisi." },
+      { category: "Ev & Yaşam", origBrand: "Dyson", origName: "V15 Detect Absolute Süpürge", origPrice: 29999, dupeBrand: "Dreame", dupeName: "R20 / Xiaomi G20 Max Süpürge", dupePrice: 10999, note: "Mavi LED toz aydınlatma başlığı, yüksek emiş gücü ve uzun batarya süresi." },
+      { category: "Ev & Yaşam", origBrand: "Roborock", origName: "S8 MaxV Ultra Robot Süpürge", origPrice: 49999, dupeBrand: "Xiaomi", dupeName: "Robot Vacuum X20+ Akıllı İstasyonlu", dupePrice: 18999, note: "Otomatik toz boşaltma, paspas yıkama-kurutma ve LiDAR haritalama." },
+      { category: "Ev & Yaşam", origBrand: "Philips", origName: "Airfryer XXL Connected", origPrice: 7999, dupeBrand: "Xiaomi", dupeName: "Smart Air Fryer 6.5L Fritöz", dupePrice: 3299, note: "Geniş hazne, uygulama kontrolü, 220 dereceye kadar yağsız pişirme." },
+      { category: "Ev & Yaşam", origBrand: "Nespresso", origName: "Lattissima One Kapsül Kahve", origPrice: 13999, dupeBrand: "Karaca", dupeName: "Coffee Art 1101 Espresso Makinesi", dupePrice: 3999, note: "15 bar basınç, gerçek öğütülmüş kahve kullanma özgürlüğü ve süt köpürtücü." },
+      { category: "Ev & Yaşam", origBrand: "DeLonghi", origName: "Magnifica Evo Tam Otomatik Kahve", origPrice: 24999, dupeBrand: "Philips", dupeName: "EP2220/10 Tam Otomatik Espresso", dupePrice: 13999, note: "Seramik öğütücü, tek tuşla taze çekilmiş espresso ve AquaClean filtre." },
+      { category: "Ev & Yaşam", origBrand: "KitchenAid", origName: "Artisan 4.8L Stand Mikser", origPrice: 28999, dupeBrand: "Karaca", dupeName: "Mastermaid Chef Pro 1500W Mutfak Şefi", dupePrice: 5499, note: "Güçlü motoru, geniş çelik haznesi ve hamur yoğurma aparatlarıyla birebir." },
+      { category: "Ev & Yaşam", origBrand: "Le Creuset", origName: "Döküm Demir Tencere 24cm", origPrice: 12500, dupeBrand: "Lava", dupeName: "Yuvarlak Döküm Demir Tencere 24cm", dupePrice: 2690, note: "Yerli üretim gerçek emaye kaplı döküm demir; ısıyı eşit dağıtır." },
+      { category: "Ev & Yaşam", origBrand: "Smeg", origName: "50's Style Retro Ekmek Kızartma", origPrice: 8999, dupeBrand: "Karaca", dupeName: "Retro Krem Ekmek Kızartma Makinesi", dupePrice: 1699, note: "Aynı pastel retro tasarım çizgisi ve 6 kademeli kızartma ayarı." },
+      { category: "Ev & Yaşam", origBrand: "Philips", origName: "Hue Başlangıç Akıllı Ampul Seti", origPrice: 4999, dupeBrand: "TP-Link", dupeName: "Tapo L530E Akıllı Wi-Fi RGB Ampul", dupePrice: 349, note: "Ekstra köprü cihazı gerektirmeden doğrudan Wi-Fi ile bağlanır." },
+      { category: "Ev & Yaşam", origBrand: "Herman Miller", origName: "Aeron Ergonomik Çalışma Koltuğu", origPrice: 55000, dupeBrand: "IKEA", dupeName: "Markus Fileli Çalışma Sandalyesi", dupePrice: 8999, note: "10 yıl garanti, nefes alan file sırt ve uzun saatler için bel desteği." },
+      { category: "Ev & Yaşam", origBrand: "Secretlab", origName: "Titan Evo Oyuncu Koltuğu", origPrice: 24000, dupeBrand: "Hawk", dupeName: "Fab v4 Kumaş Oyuncu Koltuğu", dupePrice: 6499, note: "Terletmeyen keten kumaş, 3D kolçaklar ve sağlam metal iskelet." },
+      { category: "Ev & Yaşam", origBrand: "Dyson", origName: "Purifier Cool Hava Temizleyici", origPrice: 24999, dupeBrand: "Xiaomi", dupeName: "Smart Air Purifier 4 Compact / Lite", dupePrice: 4499, note: "HEPA filtreyle alerjen, toz ve kokuyu hızla temizler, sessiz gece modu." },
+      { category: "Ev & Yaşam", origBrand: "Tefal", origName: "Pro Express Ultimate Buhar Kazanlı Ütü", origPrice: 13999, dupeBrand: "Philips", dupeName: "Azur 7000 Serisi 3000W Buharlı Ütü", dupePrice: 2899, note: "250g şok buhar, SteamGlide Plus taban ve hızlı ısınma." },
+      { category: "Ev & Yaşam", origBrand: "Wüsthof", origName: "Classic 20cm Şef Bıçağı", origPrice: 6800, dupeBrand: "Pirge", dupeName: "Pro2002 / Duo 20cm Şef Bıçağı", dupePrice: 799, note: "Yüksek karbonlu paslanmaz Alman çeliği ve keskin ağız yapısı." },
+      { category: "Ev & Yaşam", origBrand: "Brita", origName: "Marella XL Su Arıtma Sürahisi", origPrice: 1299, dupeBrand: "Philips", dupeName: "Micro X-Clean Su Arıtma Sürahisi", dupePrice: 749, note: "Klor ve kireci azaltan 4 aşamalı filtreleme, ekonomik yedek filtre." },
+      { category: "Ev & Yaşam", origBrand: "Yeti", origName: "Rambler 591ml Kahve Termosu", origPrice: 2450, dupeBrand: "Thermos", dupeName: "Stainless King 470ml Vakumlu Mug", dupePrice: 1099, note: "Sızdırmaz kapak, tek elle açılabilen içim mekanizması." },
+      { category: "Ev & Yaşam", origBrand: "IKEA", origName: "Alex 5 Çekmeceli Masa Ünitesi", origPrice: 4299, dupeBrand: "Adore", dupeName: "5 Çekmeceli Tekerlekli Ofis Kesonu", dupePrice: 1999, note: "Setup kurulumlarında masa altı depolama için aynı minimalist görünüm." },
+      { category: "Ev & Yaşam", origBrand: "SodaStream", origName: "Terra Maden Suyu Makinesi", origPrice: 4999, dupeBrand: "Philips", dupeName: "GoZero Soda Maker", dupePrice: 2699, note: "Elektriksiz çalışır, standart CO2 tüpleriyle uyumludur." },
+      { category: "Ev & Yaşam", origBrand: "Oral-B", origName: "iO Series 9 Elektrikli Diş Fırçası", origPrice: 10999, dupeBrand: "Oral-B", dupeName: "Vitality Pro / Pro 3 3500 Şarjlı Fırça", dupePrice: 1499, note: "Basınç sensörü, 2 dakikalık zamanlayıcı ve dönen başlık." },
+      { category: "Ev & Yaşam", origBrand: "Braun", origName: "MultiQuick 9 El Blender Seti", origPrice: 5499, dupeBrand: "Arzum", dupeName: "Prostick 1500W Çelik Blender", dupePrice: 1599, note: "Yüksek watt gücü, çift bıçaklı çelik ayak ve doğrayıcı hazne." },
+      { category: "Ev & Yaşam", origBrand: "Zwilling", origName: "Fresh & Save Vakumlu Saklama Seti", origPrice: 4200, dupeBrand: "Paşabahçe", dupeName: "Lock & Lock / Borcam Kapaklı Cam Set", dupePrice: 699, note: "Sızdırmaz silikon contalı sağlıklı cam kaplar, meal prep için ideal." },
+      { category: "Ev & Yaşam", origBrand: "Govee", origName: "RGBIC TV Arkası Akıllı LED Şerit", origPrice: 3499, dupeBrand: "Tapo", dupeName: "L900-5 Akıllı Wi-Fi 5m LED Şerit", dupePrice: 849, note: "Uygulama üzerinden renk ve müzik senkronizasyonu ile ekonomik ambiyans." },
+      { category: "Ev & Yaşam", origBrand: "Tempur", origName: "Original Ergonomik Visco Yastık", origPrice: 6500, dupeBrand: "Yataş Bedding", dupeName: "Viskoelastik Ortopedik Boyun Yastığı", dupePrice: 999, note: "Boyun boşluğunu dolduran yüksek yoğunluklu visco sünger." }
+    ];
+
+    document.getElementById('btn-run').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-run');
+      const log = document.getElementById('log');
+      btn.disabled = true;
+      log.textContent = "Mevcut ürünler kontrol ediliyor...";
+
+      try {
+        const snap = await getDocs(collection(db, 'products'));
+        const existing = new Set(snap.docs.map(d => `${(d.data().origBrand||'').toLowerCase()}_${(d.data().origName||'').toLowerCase()}`));
+
+        let added = 0;
+        for (const item of NEW_PRODUCTS) {
+          const key = `${item.origBrand.toLowerCase()}_${item.origName.toLowerCase()}`;
+          if (!existing.has(key)) {
+            await addDoc(collection(db, 'products'), { ...item, createdAt: Date.now() + added });
+            added++;
+            log.textContent = `Yükleniyor: ${added} ürün eklendi...`;
+          }
+        }
+        log.innerHTML = `<strong style="color:#00d68f;">Tamamlandı!</strong> Toplam <b>${added}</b> yeni ürün Firebase'e eklendi. Artık ana sitene dönüp kontrol edebilirsin.`;
+      } catch (err) {
+        log.innerHTML = `<strong style="color:#f87171;">Hata:</strong> ${err.message}`;
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
